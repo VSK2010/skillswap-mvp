@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SkillSwap MVP</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #9face6);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      transition: background 1s ease;
+    }
+    .hidden {
+      display: none;
+    }
+    .page {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      width: 350px;
+      animation: fadeIn 0.8s ease;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    button {
+      background: #6c63ff;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #574bdb;
+    }
+    .user-list, .match-result {
+      margin-top: 15px;
+      padding: 10px;
+      background: #f4f6f9;
+      border-radius: 8px;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Page -->
+  <div id="loginPage" class="page">
+    <h1>🔑 SkillSwap</h1>
+    <p style="text-align:center;color:#555;">Login to start your journey</p>
+    <input type="text" id="loginName" placeholder="Enter your username">
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- Main App Page -->
+  <div id="appPage" class="page hidden">
+    <h1>🎓 SkillSwap</h1>
+    <p style="text-align:center;color:#555;">Welcome, <span id="userWelcome"></span>!</p>
+
+    <h2>Register Skills</h2>
+    <input type="text" id="teach" placeholder="Skills you can TEACH (comma separated)">
+    <input type="text" id="learn" placeholder="Skills you want to LEARN (comma separated)">
+    <button onclick="registerUser()">Register</button>
+
+    <h2>Show Users</h2>
+    <button onclick="showUsers()">Show All Users</button>
+    <div class="user-list" id="userList"></div>
+
+    <h2>Find Matches</h2>
+    <button onclick="findMatches()">Find Matches</button>
+    <div class="match-result" id="matchResult"></div>
+  </div>
+
+  <script>
+    let users = {};
+    let currentUser = "";
+
+    function login() {
+      let name = document.getElementById("loginName").value.trim();
+      if (!name) {
+        alert("Please enter your username!");
+        return;
+      }
+      currentUser = name;
+      document.getElementById("userWelcome").innerText = name;
+      document.getElementById("loginPage").classList.add("hidden");
+      document.body.style.background = "linear-gradient(135deg, #ffecd2, #fcb69f)";
+      document.getElementById("appPage").classList.remove("hidden");
+    }
+
+    function registerUser() {
+      const teach = document.getElementById("teach").value.toLowerCase().split(",");
+      const learn = document.getElementById("learn").value.toLowerCase().split(",");
+
+      if (!teach || !learn) {
+        alert("Please fill both fields!");
+        return;
+      }
+
+      users[currentUser] = {
+        teach: teach.map(s => s.trim()),
+        learn: learn.map(s => s.trim())
+      };
+
+      alert(currentUser + " registered successfully!");
+      document.getElementById("teach").value = "";
+      document.getElementById("learn").value = "";
+    }
+
+    function showUsers() {
+      let userListDiv = document.getElementById("userList");
+      userListDiv.innerHTML = "";
+      if (Object.keys(users).length === 0) {
+        userListDiv.innerHTML = "No users registered yet!";
+        return;
+      }
+      for (let [name, skills] of Object.entries(users)) {
+        userListDiv.innerHTML += `<p><b>${name}</b> | Teach: ${skills.teach.join(", ")} | Learn: ${skills.learn.join(", ")}</p>`;
+      }
+    }
+
+    function findMatches() {
+      let matchDiv = document.getElementById("matchResult");
+      matchDiv.innerHTML = "";
+
+      if (!currentUser || !users[currentUser]) {
+        matchDiv.innerHTML = "Please register your skills first!";
+        return;
+      }
+
+      let teach = users[currentUser].teach;
+      let learn = users[currentUser].learn;
+      let found = false;
+
+      for (let [other, skills] of Object.entries(users)) {
+        if (other === currentUser) continue;
+
+        let teachThem = teach.filter(skill => skills.learn.includes(skill));
+        let learnFromThem = learn.filter(skill => skills.teach.includes(skill));
+
+        if (teachThem.length > 0 && learnFromThem.length > 0) {
+          found = true;
+          matchDiv.innerHTML += `<p>🎯 Match with <b>${other}</b><br>
+          👉 You can teach: ${teachThem.join(", ")}<br>
+          👉 You can learn: ${learnFromThem.join(", ")}</p>`;
+        }
+      }
+
+      if (!found) {
+        matchDiv.innerHTML = "No perfect match found yet.";
+      }
+    }
+  </script>
+
+</body>
+</html>
